@@ -1,0 +1,13 @@
+{
+  "name": "gigs-dashboard",
+  "private": true,
+  "description": "Developer Jobs Dashboard monorepo workspace",
+  "scripts": {
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "test": "cd backend && npm test",
+    "sync": "cd backend && npm run sync",
+    "probe": "cd backend && npm run probe --",
+    "build": "cd frontend && npm run build"
+  }
+}
