@@ -1,5 +1,5 @@
 import { convert } from "html-to-text";
-import he from "he";
+import { decode } from "he";
 
 const HEADINGS = ["h1", "h2", "h3", "h4", "h5", "h6"].map((selector) => ({
   selector,
@@ -37,7 +37,7 @@ export function htmlToText(html) {
 }
 
 export function decodeEntities(value) {
-  return he.decode(String(value ?? ""));
+  return decode(String(value ?? ""));
 }
 
 export function truncate(text, max) {
