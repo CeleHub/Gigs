@@ -4,7 +4,7 @@ Collects Full Stack, Frontend and Backend developer jobs from several public job
 
 ## How it fits together
 
-- `backend/` is a Node.js service. On a schedule (default every 6 hours) and on demand, it fetches jobs from each enabled source. Each source maps its raw data into a common shape, then the normalizer cleans it, converts HTML descriptions to plain text, strips tracking parameters from links, and keeps only matching roles that have a valid apply URL. Records are upserted into SQLite keyed by source and external id. Stale jobs are purged after each full sync. An Express API exposes the stored jobs.
+- `backend/` is a Node.js service. On a schedule (default every 6 hours) and on demand, it fetches jobs from each enabled source. Each source maps its raw data into a common shape, then the normalizer cleans it, converts HTML descriptions to plain text, strips tracking parameters from links, and keeps only matching roles that have a valid apply URL. Records are upserted into Neon PostgreSQL keyed by source and external id. Stale jobs are purged after each full sync. An Express API exposes the stored jobs.
 - `frontend/` is a Next.js app. Its server components call the backend API directly, so the backend URL and admin key never reach the browser. Filters are plain GET form fields stored in the URL.
 - A failing source never blocks the others. Its failure is logged and shown in the sync report.
 
@@ -21,7 +21,7 @@ Collects Full Stack, Frontend and Backend developer jobs from several public job
 
 ## Local development
 
-1. Backend: copy `.env.example` to `.env`, set `API_ADMIN_KEY`, run `npm install` and `npm run dev` inside `backend/`.
+1. Backend: copy `.env.example` to `.env`, set `DATABASE_URL` (Neon PostgreSQL) and `API_ADMIN_KEY`, run `npm install` and `npm run dev` inside `backend/`.
 2. Frontend: copy `.env.example` to `.env.local`, set `API_URL` and the same `API_ADMIN_KEY`, run `npm install` and `npm run dev` inside `frontend/`.
 3. Open http://localhost:3000.
 
@@ -33,6 +33,6 @@ To add a source, create `backend/src/sources/<name>.js` exporting `{ name, isCon
 
 ## Production
 
-- Backend: `NODE_ENV=production npm start` in `backend/`. It binds to 127.0.0.1 by default. Keep it private and reachable only by the frontend. Set `TRUST_PROXY=1` if it sits behind a reverse proxy. Persist the directory holding `DATABASE_PATH`.
+- Backend: `NODE_ENV=production npm start` in `backend/`. It binds to 127.0.0.1 by default. Keep it private and reachable only by the frontend. Set `TRUST_PROXY=1` if it sits behind a reverse proxy. Connects to Neon PostgreSQL via `DATABASE_URL`.
 - Frontend: `npm run build && npm start` in `frontend/`.
 - A process manager such as pm2 can supervise both.

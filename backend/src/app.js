@@ -73,60 +73,72 @@ export function createApp({ repository, sync, config, logger }) {
     next();
   }
 
-  app.get("/api/health", (req, res) => {
+  app.get("/api/health", async (req, res) => {
     try {
-      res.json({ status: "ok", jobs: repository.count() });
+      res.json({ status: "ok", jobs: await repository.count() });
     } catch (error) {
       logger.error({ err: error }, "health check failed");
       res.status(503).json({ status: "error" });
     }
   });
 
-  app.get("/api/jobs", (req, res) => {
-    const parsed = listQuery.safeParse(withoutEmpty(req.query));
-    if (!parsed.success) {
-      res.status(400).json({
-        error: "Invalid query",
-        details: parsed.error.issues.map((issue) => ({
-          field: issue.path.join("."),
-          message: issue.message,
-        })),
+  app.get("/api/jobs", async (req, res, next) => {
+    try {
+      const parsed = listQuery.safeParse(withoutEmpty(req.query));
+      if (!parsed.success) {
+        res.status(400).json({
+          error: "Invalid query",
+          details: parsed.error.issues.map((issue) => ({
+            field: issue.path.join("."),
+            message: issue.message,
+          })),
+        });
+        return;
+      }
+
+      const { page, limit, ...filters } = parsed.data;
+      const { rows, total } = await repository.list({
+        ...filters,
+        limit,
+        offset: (page - 1) * limit,
       });
-      return;
+
+      res.json({
+        data: rows,
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      });
+    } catch (error) {
+      next(error);
     }
-
-    const { page, limit, ...filters } = parsed.data;
-    const { rows, total } = repository.list({
-      ...filters,
-      limit,
-      offset: (page - 1) * limit,
-    });
-
-    res.json({
-      data: rows,
-      page,
-      limit,
-      total,
-      totalPages: Math.ceil(total / limit),
-    });
   });
 
-  app.get("/api/jobs/:id", (req, res) => {
-    const parsed = jobId.safeParse(req.params.id);
-    if (!parsed.success) {
-      res.status(400).json({ error: "Invalid job id" });
-      return;
+  app.get("/api/jobs/:id", async (req, res, next) => {
+    try {
+      const parsed = jobId.safeParse(req.params.id);
+      if (!parsed.success) {
+        res.status(400).json({ error: "Invalid job id" });
+        return;
+      }
+      const job = await repository.get(parsed.data);
+      if (!job) {
+        res.status(404).json({ error: "Job not found" });
+        return;
+      }
+      res.json({ data: job });
+    } catch (error) {
+      next(error);
     }
-    const job = repository.get(parsed.data);
-    if (!job) {
-      res.status(404).json({ error: "Job not found" });
-      return;
-    }
-    res.json({ data: job });
   });
 
-  app.get("/api/facets", (req, res) => {
-    res.json({ data: repository.facets() });
+  app.get("/api/facets", async (req, res, next) => {
+    try {
+      res.json({ data: await repository.facets() });
+    } catch (error) {
+      next(error);
+    }
   });
 
   app.post("/api/sync", writeLimiter, requireAdmin, (req, res) => {

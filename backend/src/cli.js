@@ -1,6 +1,6 @@
 import { buildRecord } from "./lib/normalize.js";
 import { logger } from "./logger.js";
-import { openDatabase } from "./db.js";
+import { openDatabase, migrate } from "./db.js";
 import { config } from "./config.js";
 import { createRepository } from "./repository.js";
 import { createSyncService } from "./sync.js";
@@ -48,6 +48,7 @@ async function sync(name) {
   if (name && !selected) return usage();
 
   const db = openDatabase();
+  await migrate(db);
   try {
     const service = createSyncService({
       repository: createRepository(db),
@@ -67,7 +68,7 @@ async function sync(name) {
       : report.sources.some((entry) => entry.status === "failed");
     return failed ? 1 : 0;
   } finally {
-    db.close();
+    await db.end();
   }
 }
 

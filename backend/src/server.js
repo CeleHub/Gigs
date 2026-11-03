@@ -1,13 +1,15 @@
 import cron from "node-cron";
 import { createApp } from "./app.js";
 import { config } from "./config.js";
-import { openDatabase } from "./db.js";
+import { openDatabase, migrate } from "./db.js";
 import { logger } from "./logger.js";
 import { createRepository } from "./repository.js";
 import { activeSources } from "./sources/index.js";
 import { createSyncService } from "./sync.js";
 
 const db = openDatabase();
+await migrate(db);
+
 const repository = createRepository(db);
 const sources = activeSources();
 
@@ -52,9 +54,9 @@ const server = app.listen(config.port, config.host, () => {
 function shutdown(signal) {
   logger.info({ signal }, "shutting down");
   if (task) task.stop();
-  server.close(() => {
+  server.close(async () => {
     try {
-      db.close();
+      await db.end();
     } catch (error) {
       logger.error({ err: error }, "database close failed");
     }

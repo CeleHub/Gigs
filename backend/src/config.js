@@ -16,7 +16,7 @@ const schema = z.object({
   LOG_LEVEL: z
     .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
     .default("info"),
-  DATABASE_PATH: z.string().min(1).default("./data/jobs.db"),
+  DATABASE_URL: z.string().default(""),
   API_ADMIN_KEY: z.string().default(""),
   ALLOWED_ORIGINS: z.string().default("").transform(csv),
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
@@ -53,7 +53,7 @@ export const config = Object.freeze({
   host: env.HOST,
   port: env.PORT,
   logLevel: env.LOG_LEVEL,
-  databasePath: env.DATABASE_PATH,
+  databaseUrl: env.DATABASE_URL,
   apiAdminKey: env.API_ADMIN_KEY,
   allowedOrigins: env.ALLOWED_ORIGINS,
   trustProxy: env.TRUST_PROXY,

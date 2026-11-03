@@ -34,7 +34,7 @@ export function createSyncService({
       }
 
       const records = [...unique.values()];
-      const { inserted, updated } = repository.upsertMany(records);
+      const { inserted, updated } = await repository.upsertMany(records);
 
       return {
         source: source.name,
@@ -65,7 +65,7 @@ export function createSyncService({
     let purged = 0;
     let purgeError = null;
     try {
-      purged = repository.purgeStale({
+      purged = await repository.purgeStale({
         maxAgeDays: maxJobAgeDays,
         unseenDays: staleAfterDays,
       });
